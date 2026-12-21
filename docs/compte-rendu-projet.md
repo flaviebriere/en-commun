@@ -20,7 +20,7 @@ téléchargement ni visionneuse PDF.
 | 14–15 | 6. Modélisation et conception de la base de données SQL |
 | 15–16 | Contraintes et règles de gestion (RG01 à RG46) |
 | 16–28 | Script SQL de création de la base de données |
-| 28 | Traces d'IA |
+| 28 | Traces d'IA (ChatGPT, Figma Make) |
 
 ## Pages du compte-rendu
 
