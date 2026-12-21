@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-SCHEMA = (Path(__file__).resolve().parents[1] / "sorties" / "schema.sql").read_text(
+SCHEMA = (Path(__file__).resolve().parents[1] / "en_commun" / "schema.sql").read_text(
     encoding="utf-8"
 )
 

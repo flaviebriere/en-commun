@@ -1,4 +1,4 @@
-"""Point d'entrée de l'application « Sorties ».
+"""Point d'entrée de l'application « En commun ».
 
 Lancement en développement :
     python app.py
@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 
-from sorties import create_app
+from en_commun import create_app
 
 app = create_app()
 

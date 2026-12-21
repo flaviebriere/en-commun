@@ -1,4 +1,4 @@
-"""Application « Sorties » — organisation de sorties en groupe.
+"""Application « En commun » — organisation de sorties en groupe.
 
 Usine d'application Flask (fabrique `create_app`) :
 - configuration (base SQLite, clé de session, cookies) ;
@@ -41,7 +41,7 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     app.config.from_mapping(
         DATABASE=os.environ.get("DATABASE")
-        or str(Path(app.instance_path) / "sorties.sqlite3"),
+        or str(Path(app.instance_path) / "en-commun.sqlite3"),
         SECRET_KEY=os.environ.get("SECRET_KEY") or _cle_secrete(app.instance_path),
         MAX_CONTENT_LENGTH=1024 * 1024,  # 1 Mo par requête
         SESSION_COOKIE_HTTPONLY=True,

@@ -1,16 +1,22 @@
-# Sorties — organisation de sorties en groupe
+# En commun — organisation de sorties en groupe
 
-Application web qui centralise l'organisation d'une sortie entre plusieurs personnes :
-l'organisateur crée un événement, propose des activités, des dates et des budgets, partage un
-lien d'invitation ; chaque participant vote ; l'organisateur confirme l'événement et les résultats
-définitifs sont affichés.
+**En commun** est une application web qui centralise l'organisation d'une sortie entre plusieurs
+personnes : l'organisateur crée un événement, propose des activités, des dates et des budgets,
+partage un lien d'invitation ; chaque participant vote ; l'organisateur confirme l'événement et
+les résultats définitifs sont affichés.
 
-Ce dépôt contient la **V1 utilisable** du projet décrit dans le compte-rendu
-[`docs/compte-rendu-projet.pdf`](docs/compte-rendu-projet.pdf) :
+Ce dépôt contient la **V1 utilisable** du projet décrit dans le compte-rendu :
+
+- 📖 [Compte-rendu — version lisible en ligne](docs/compte-rendu-projet.md) (les 28 pages
+  reproduites sur GitHub, sans téléchargement) ;
+- 📄 [Compte-rendu — PDF original](https://github.com/flaviebriere/en-commun/raw/refs/heads/main/docs/compte-rendu-projet.pdf)
+  (téléchargement direct ; le fichier est aussi dans [`docs/compte-rendu-projet.pdf`](docs/compte-rendu-projet.pdf)).
+
+L'application repose sur :
 
 - **Python** (Flask) pour le serveur (ADR-002) ;
 - **SQLite** pour la base de données (ADR-003), avec le script SQL du rapport repris dans
-  [`sorties/schema.sql`](sorties/schema.sql) : tables, contraintes, index, triggers et vues
+  [`en_commun/schema.sql`](en_commun/schema.sql) : tables, contraintes, index, triggers et vues
   `vue_etat_votes` / `vue_resultats_votes` ;
 - un **site web** adapté aux ordinateurs, tablettes et smartphones (ADR-001), sans dépendance
   front-end externe (CSS et JavaScript maison).
@@ -72,8 +78,8 @@ Ce dépôt contient la **V1 utilisable** du projet décrit dans le compte-rendu
 
 - Python 3.10 ou plus récent (testé avec Python 3.14) ;
 - SQLite est intégré à Python (module standard `sqlite3`), rien d'autre à installer ;
-- aucune base de données à créer manuellement : le fichier `instance/sorties.sqlite3` est créé
-  et initialisé avec `sorties/schema.sql` au premier démarrage.
+- aucune base de données à créer manuellement : le fichier `instance/en-commun.sqlite3` est créé
+  et initialisé avec `en_commun/schema.sql` au premier démarrage.
 
 ### Installation et lancement
 
@@ -136,8 +142,8 @@ L'application se configure par variables d'environnement (facultatif pour un lan
 | Variable | Rôle | Valeur par défaut |
 | --- | --- | --- |
 | `SECRET_KEY` | Clé de signature des sessions et des jetons CSRF | Générée au premier démarrage et enregistrée dans `instance/secret_key` (hors Git) |
-| `DATABASE` | Chemin du fichier SQLite | `instance/sorties.sqlite3` |
-| `BASE_URL` | URL publique de l'application utilisée pour construire les liens d'invitation (ex. `https://sorties.exemple.fr`) | URL de la requête en cours |
+| `DATABASE` | Chemin du fichier SQLite | `instance/en-commun.sqlite3` |
+| `BASE_URL` | URL publique de l'application utilisée pour construire les liens d'invitation (ex. `https://en-commun.exemple.fr`) | URL de la requête en cours |
 | `HOST` | Interface d'écoute de `python app.py` | `127.0.0.1` |
 | `PORT` | Port d'écoute de `python app.py` | `5000` |
 | `FLASK_DEBUG` | `1` pour activer le mode débogage de Flask | `0` |
@@ -146,7 +152,7 @@ Exemple sous PowerShell :
 
 ```powershell
 $env:SECRET_KEY = "une-chaine-aleatoire-longue-et-secrete"
-$env:BASE_URL = "https://sorties.exemple.fr"
+$env:BASE_URL = "https://en-commun.exemple.fr"
 .venv\Scripts\python app.py
 ```
 
@@ -184,7 +190,7 @@ chaque `push` et à chaque `pull request`.
 ## Règles métier et base de données
 
 - Le script SQL du rapport (pages 16 à 28) est repris tel quel dans
-  [`sorties/schema.sql`](sorties/schema.sql) : c'est lui qui fait foi.
+  [`en_commun/schema.sql`](en_commun/schema.sql) : c'est lui qui fait foi.
 - Les règles de gestion **RG01 à RG46** (pages 15 et 16 du rapport) sont garanties à deux
   niveaux : par le schéma SQLite (contraintes, triggers, vues) et, pour les contrôles d'accès et
   de saisie, par l'application. Les erreurs remontées par les triggers sont interceptées et
@@ -215,18 +221,21 @@ chaque `push` et à chaque `pull request`.
 ## Structure du dépôt
 
 ```text
-organisation-sorties/
+en-commun/
 ├── app.py                       # point d'entrée (python app.py)
 ├── requirements.txt             # Flask
 ├── requirements-dev.txt         # Flask + pytest
 ├── README.md
 ├── docs/
-│   ├── compte-rendu-projet.pdf  # rapport de projet
+│   ├── compte-rendu-projet.md   # compte-rendu lisible en ligne (28 pages en images)
+│   ├── compte-rendu-projet.pdf  # compte-rendu original (PDF)
+│   ├── compte-rendu/
+│   │   └── pages/               # images des 28 pages du compte-rendu
 │   └── regles-metier.md         # traçabilité RG01 à RG46
 ├── .github/
 │   └── workflows/
 │       └── tests.yml            # intégration continue (pytest)
-├── sorties/
+├── en_commun/
 │   ├── __init__.py              # fabrique Flask, CSRF, utilisateur courant, pages d'erreur
 │   ├── auth.py                  # inscription, connexion, déconnexion
 │   ├── db.py                    # connexion SQLite, commandes init-db et seed-demo
@@ -270,13 +279,21 @@ organisation-sorties/
   une démonstration locale ou à un petit groupe. Pour une ouverture sur Internet, prévoir un
   serveur WSGI, HTTPS, `SECRET_KEY` et `BASE_URL`.
 - **Base de données** : SQLite convient à l'usage visé (fichier unique, petits groupes) ; il
-  n'y a pas de migrations versionnées, le schéma est créé à partir de `sorties/schema.sql`.
+  n'y a pas de migrations versionnées, le schéma est créé à partir de `en_commun/schema.sql`.
 - **Suppression d'un événement confirmé** : l'organisateur peut toujours supprimer son
   événement ; les données liées (participations, propositions, choix) sont supprimées avec lui,
   les comptes utilisateurs sont conservés.
 
 ## Document de référence
 
-Le compte-rendu du projet est disponible dans [`docs/compte-rendu-projet.pdf`](docs/compte-rendu-projet.pdf).
-Il contient l'analyse des besoins, les User Stories, les ADR (ADR-001 à ADR-006), les règles de
-gestion RG01 à RG46 et le script SQL de la base (pages 16 à 28).
+Le compte-rendu du projet ([PDF original](https://github.com/flaviebriere/en-commun/raw/refs/heads/main/docs/compte-rendu-projet.pdf),
+[`docs/compte-rendu-projet.pdf`](docs/compte-rendu-projet.pdf)) contient l'analyse des besoins,
+les User Stories, les ADR (ADR-001 à ADR-006), l'architecture C4, les règles de gestion RG01 à
+RG46 et le script SQL de la base (pages 16 à 28).
+
+> **Lecture du PDF sur GitHub** : l'aperçu PDF intégré de GitHub ne s'affiche pas toujours selon
+> le navigateur (page vide ou erreur de sécurité). Pour lire le compte-rendu directement dans
+> GitHub, ouvrez la [version lisible en ligne](docs/compte-rendu-projet.md) : chaque page du PDF
+> y est reproduite. Pour le PDF original, utilisez le
+> [lien de téléchargement direct](https://github.com/flaviebriere/en-commun/raw/refs/heads/main/docs/compte-rendu-projet.pdf)
+> (ou, une fois le dépôt cloné, le fichier `docs/compte-rendu-projet.pdf`).

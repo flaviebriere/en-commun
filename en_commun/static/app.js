@@ -1,4 +1,4 @@
-/* Sorties. — interactions légères (aucune dépendance) */
+/* En commun. — interactions légères (aucune dépendance) */
 (function () {
   "use strict";
 

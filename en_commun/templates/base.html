@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Sorties — l'application qui simplifie l'organisation de sorties en groupe : propositions, votes et résultats au même endroit.">
-  <title>{% block title %}Sorties{% endblock %} · Sorties</title>
+  <meta name="description" content="En commun — l'application qui simplifie l'organisation de sorties en groupe : propositions, votes et résultats au même endroit.">
+  <title>{% block title %}En commun{% endblock %} · En commun</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232457d6'/%3E%3Cpath d='M16 6l2.6 7.4L26 16l-7.4 2.6L16 26l-2.6-7.4L6 16l7.4-2.6z' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body class="{% block body_class %}{% endblock %}">
   <header class="site-header">
     <div class="conteneur header-inner">
-      <a class="marque" href="{{ url_for('events.accueil') }}" aria-label="Sorties — accueil">
+      <a class="marque" href="{{ url_for('events.accueil') }}" aria-label="En commun — accueil">
         <span class="marque-icone" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l2.35 7.15L21.5 12l-7.15 2.35L12 21.5l-2.35-7.15L2.5 12l7.15-2.35z"/></svg>
         </span>
-        <span class="marque-texte">Sorties<span class="marque-point">.</span></span>
+        <span class="marque-texte">En commun<span class="marque-point">.</span></span>
       </a>
 
       <nav class="nav-principale" aria-label="Navigation principale">
@@ -56,7 +56,7 @@
 
   <footer class="site-pied">
     <div class="conteneur site-pied-inner">
-      <span>Sorties · V1 — organiser les sorties de groupe sans multiplier les fils de discussion.</span>
+      <span>En commun · V1 — organiser les sorties de groupe sans multiplier les fils de discussion.</span>
       <span>Projet de développement logiciel · Flask &amp; SQLite</span>
     </div>
   </footer>

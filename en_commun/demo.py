@@ -3,7 +3,7 @@
 Utilisation :
     flask --app app seed-demo
 ou :
-    python -m sorties.demo
+    python -m en_commun.demo
 
 Tous les comptes de démonstration utilisent le mot de passe « demo1234 ».
 Les données sont créées en respectant les triggers du schéma SQL (aucun

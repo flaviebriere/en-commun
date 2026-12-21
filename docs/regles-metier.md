@@ -1,14 +1,16 @@
 # Règles de gestion (RG01 à RG46) — traçabilité
 
-Le compte-rendu ([`compte-rendu-projet.pdf`](compte-rendu-projet.pdf)) définit 46 règles de
-gestion aux pages 15 et 16, puis fournit le script SQL de la base aux pages 16 à 28.
+Le compte-rendu ([version lisible en ligne](compte-rendu-projet.md),
+[PDF original](https://github.com/flaviebriere/en-commun/raw/refs/heads/main/docs/compte-rendu-projet.pdf))
+définit 46 règles de gestion aux pages 15 et 16, puis fournit le script SQL de la base aux
+pages 16 à 28.
 
 Ce document indique, pour chaque règle, où et comment elle est garantie dans la V1 :
 
-- **Base de données** : [`sorties/schema.sql`](../sorties/schema.sql), repris tel quel du
+- **Base de données** : [`en_commun/schema.sql`](../en_commun/schema.sql), repris tel quel du
   rapport (contraintes, index, triggers, vues `vue_etat_votes` et `vue_resultats_votes`).
-- **Application** : contrôles de rôle, de statut et de saisie dans `sorties/auth.py` et
-  `sorties/events.py`, effectués avant d'écrire en base. Les refus des triggers
+- **Application** : contrôles de rôle, de statut et de saisie dans `en_commun/auth.py` et
+  `en_commun/events.py`, effectués avant d'écrire en base. Les refus des triggers
   (`sqlite3.IntegrityError`) sont interceptés, la transaction est annulée et le message est
   affiché à l'utilisateur.
 
@@ -20,7 +22,7 @@ l'application.
 
 | Règle | Énoncé | Mise en œuvre |
 | --- | --- | --- |
-| **RG01** | Chaque utilisateur possède un compte identifié par un identifiant unique. | `utilisateur.id_utilisateur INTEGER PRIMARY KEY AUTOINCREMENT`. La session stocke `user_id` et l'utilisateur est rechargé à chaque requête (`sorties/__init__.py`). Toutes les pages métier sont protégées par `login_required` (`sorties/auth.py`). |
+| **RG01** | Chaque utilisateur possède un compte identifié par un identifiant unique. | `utilisateur.id_utilisateur INTEGER PRIMARY KEY AUTOINCREMENT`. La session stocke `user_id` et l'utilisateur est rechargé à chaque requête (`en_commun/__init__.py`). Toutes les pages métier sont protégées par `login_required` (`en_commun/auth.py`). |
 | **RG02** | L'inscription nécessite un nom, un prénom, une adresse email et un mot de passe. | Colonnes `nom`, `prenom`, `email`, `mot_de_passe` en `NOT NULL`. `auth.register` exige les quatre champs, un e-mail valide et un mot de passe d'au moins 8 caractères (saisi deux fois). Le mot de passe est stocké haché (`generate_password_hash`). |
 | **RG03** | L'adresse email doit être unique. | `email TEXT NOT NULL COLLATE NOCASE UNIQUE` (unicité insensible à la casse). `auth.register` intercepte l'erreur d'intégrité et affiche « Un compte existe déjà avec cette adresse e-mail. » |
 | **RG04** | Un utilisateur peut participer à plusieurs événements. | Aucune contrainte d'unicité sur `participation.id_utilisateur` seul : l'unicité porte sur le couple `(id_utilisateur, id_evenement)`. `events.dashboard` liste tous les événements de l'utilisateur, comme organisateur ou participant. |

@@ -11,8 +11,8 @@ RACINE = Path(__file__).resolve().parents[1]
 if str(RACINE) not in sys.path:
     sys.path.insert(0, str(RACINE))
 
-from sorties import create_app  # noqa: E402
-from sorties.db import get_db  # noqa: E402
+from en_commun import create_app  # noqa: E402
+from en_commun.db import get_db  # noqa: E402
 
 
 @pytest.fixture

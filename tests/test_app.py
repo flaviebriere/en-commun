@@ -20,7 +20,7 @@ from conftest import (
     valeur,
     voter,
 )
-from sorties import create_app
+from en_commun import create_app
 
 
 def texte(reponse) -> str:
@@ -770,19 +770,19 @@ def test_liens_invitation_avec_base_url_publique(tmp_path):
             "TESTING": True,
             "DATABASE": str(tmp_path / "base.sqlite3"),
             "SECRET_KEY": "cle-de-test-base-url",
-            "BASE_URL": "https://sorties.example.org/",
+            "BASE_URL": "https://en-commun.example.org/",
         }
     )
     client = application.test_client()
     inscrire(client)
     infos = creer_evenement_pret(application, client)
     page = texte(client.get(f"/evenements/{infos['id']}"))
-    assert f"https://sorties.example.org/invitation/{infos['token']}" in page
+    assert f"https://en-commun.example.org/invitation/{infos['token']}" in page
 
 
 def test_base_sqlite_creee_et_schema_complet(app):
     with app.app_context():
-        from sorties.db import get_db
+        from en_commun.db import get_db
 
         base = get_db()
         tables = {
