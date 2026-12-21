@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sorties — l'application qui simplifie l'organisation de sorties en groupe : propositions, votes et résultats au même endroit.">
+  <title>{% block title %}Sorties{% endblock %} · Sorties</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232457d6'/%3E%3Cpath d='M16 6l2.6 7.4L26 16l-7.4 2.6L16 26l-2.6-7.4L6 16l7.4-2.6z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <header class="site-header">
+    <div class="conteneur header-inner">
+      <a class="marque" href="{{ url_for('events.accueil') }}" aria-label="Sorties — accueil">
+        <span class="marque-icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l2.35 7.15L21.5 12l-7.15 2.35L12 21.5l-2.35-7.15L2.5 12l7.15-2.35z"/></svg>
+        </span>
+        <span class="marque-texte">Sorties<span class="marque-point">.</span></span>
+      </a>
+
+      <nav class="nav-principale" aria-label="Navigation principale">
+        {% if g.user %}
+          <a class="nav-lien" href="{{ url_for('events.dashboard') }}">Mes événements</a>
+          <span class="nav-utilisateur" title="{{ g.user['prenom'] }} {{ g.user['nom'] }}">
+            <span class="avatar avatar-sm" aria-hidden="true">{{ g.user['prenom'][:1]|upper }}{{ g.user['nom'][:1]|upper }}</span>
+            <span class="nav-nom">{{ g.user['prenom'] }} {{ g.user['nom'] }}</span>
+          </span>
+          <form method="post" action="{{ url_for('auth.logout') }}" class="form-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-ghost btn-sm" type="submit">Se déconnecter</button>
+          </form>
+        {% else %}
+          <a class="nav-lien" href="{{ url_for('auth.login') }}">Connexion</a>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">Créer un compte</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="conteneur page {% block main_class %}{% endblock %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-zone" aria-live="polite">
+          {% for categorie, message in messages %}
+            <div class="alerte alerte-{{ categorie }}" role="status">
+              <span>{{ message }}</span>
+              <button type="button" class="alerte-fermer" aria-label="Fermer le message" data-fermer-alerte>&times;</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-pied">
+    <div class="conteneur site-pied-inner">
+      <span>Sorties · V1 — organiser les sorties de groupe sans multiplier les fils de discussion.</span>
+      <span>Projet de développement logiciel · Flask &amp; SQLite</span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

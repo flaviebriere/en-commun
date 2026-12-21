@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}Configurer {{ evenement['nom'] }}{% endblock %}
+
+{% block content %}
+<nav class="fil-ariane" aria-label="Fil d'Ariane">
+  <a href="{{ url_for('events.dashboard') }}">Mes événements</a>
+  <span aria-hidden="true">/</span>
+  <span>Configuration</span>
+</nav>
+
+<header class="entete-page">
+  <div>
+    <p class="surtitre">Création en cours</p>
+    <h1>{{ evenement['nom'] }}</h1>
+    <p class="sous-titre">
+      Ajoutez au moins une activité, une date et un budget. Tant que vous n'avez pas terminé,
+      vous pouvez ajouter ou retirer des propositions librement.
+    </p>
+  </div>
+</header>
+
+<ol class="etapes" aria-label="Étapes de création">
+  <li class="etape etape-faite"><span class="etape-puce">✓</span> Informations</li>
+  <li class="etape etape-active" aria-current="step"><span class="etape-puce">2</span> Propositions</li>
+  <li class="etape"><span class="etape-puce">3</span> Invitations &amp; votes</li>
+  <li class="etape"><span class="etape-puce">4</span> Confirmation</li>
+</ol>
+
+<div class="configuration-grille">
+  {# ---------------- ACTIVITÉS ---------------- #}
+  <section class="carte carte-proposition" id="activites">
+    <div class="carte-proposition-entete">
+      <span class="type-icone type-icone-activite" aria-hidden="true">🎯</span>
+      <div>
+        <h2>Activités</h2>
+        <p class="carte-sous-titre">Ce que le groupe pourra faire</p>
+      </div>
+      <span class="compteur">{{ groupes['ACTIVITE']|length }}</span>
+    </div>
+
+    {% if groupes['ACTIVITE'] %}
+      <ul class="liste-propositions">
+        {% for p in groupes['ACTIVITE'] %}
+          <li>
+            <span class="prop-libelle">{{ p['libelle'] }}</span>
+            <form method="post" action="{{ url_for('events.supprimer_proposition', event_id=evenement['id_evenement'], proposition_id=p['id_proposition']) }}" data-confirm="Supprimer cette activité ?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn-icone" type="submit" aria-label="Supprimer l'activité {{ p['libelle'] }}" title="Supprimer">&times;</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="liste-vide">Aucune activité proposée pour l'instant.</p>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('events.ajouter_proposition', event_id=evenement['id_evenement']) }}" class="formulaire-ajout">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="type" value="ACTIVITE">
+      <label for="libelle-activite">Nouvelle activité</label>
+      <input id="libelle-activite" name="libelle" type="text" maxlength="160" placeholder="Ex. : Cinéma, Bowling, Randonnée…" required>
+      <button class="btn btn-secondaire btn-bloc" type="submit">Ajouter une activité</button>
+    </form>
+
+    {% if groupes['ACTIVITE'] %}
+      <p class="statut-ok">✓ Au moins une activité ajoutée</p>
+    {% else %}
+      <p class="statut-manque">Il manque au moins une activité</p>
+    {% endif %}
+  </section>
+
+  {# ---------------- DATES ---------------- #}
+  <section class="carte carte-proposition" id="dates">
+    <div class="carte-proposition-entete">
+      <span class="type-icone type-icone-date" aria-hidden="true">📅</span>
+      <div>
+        <h2>Dates</h2>
+        <p class="carte-sous-titre">Les moments possibles pour la sortie</p>
+      </div>
+      <span class="compteur">{{ groupes['DATE']|length }}</span>
+    </div>
+
+    {% if groupes['DATE'] %}
+      <ul class="liste-propositions">
+        {% for p in groupes['DATE'] %}
+          <li>
+            <span class="prop-libelle">{{ p['libelle'] }}</span>
+            <form method="post" action="{{ url_for('events.supprimer_proposition', event_id=evenement['id_evenement'], proposition_id=p['id_proposition']) }}" data-confirm="Supprimer cette date ?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn-icone" type="submit" aria-label="Supprimer la date {{ p['libelle'] }}" title="Supprimer">&times;</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="liste-vide">Aucune date proposée pour l'instant.</p>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('events.ajouter_proposition', event_id=evenement['id_evenement']) }}" class="formulaire-ajout">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="type" value="DATE">
+      <label for="libelle-date">Nouvelle date</label>
+      <input id="libelle-date" name="libelle" type="text" maxlength="160" placeholder="Ex. : Samedi 12 décembre 2026, soirée" required>
+      <p class="aide-champ">Intitulé libre : précisez le jour et le moment si besoin.</p>
+      <button class="btn btn-secondaire btn-bloc" type="submit">Ajouter une date</button>
+    </form>
+
+    {% if groupes['DATE'] %}
+      <p class="statut-ok">✓ Au moins une date ajoutée</p>
+    {% else %}
+      <p class="statut-manque">Il manque au moins une date</p>
+    {% endif %}
+  </section>
+
+  {# ---------------- BUDGETS ---------------- #}
+  <section class="carte carte-proposition" id="budgets">
+    <div class="carte-proposition-entete">
+      <span class="type-icone type-icone-budget" aria-hidden="true">💶</span>
+      <div>
+        <h2>Budgets</h2>
+        <p class="carte-sous-titre">Les montants envisageables par personne</p>
+      </div>
+      <span class="compteur">{{ groupes['BUDGET']|length }}</span>
+    </div>
+
+    {% if groupes['BUDGET'] %}
+      <ul class="liste-propositions">
+        {% for p in groupes['BUDGET'] %}
+          <li>
+            <span class="prop-libelle">{{ p['libelle'] }}</span>
+            <span class="prop-montant">{{ p['montant_centimes']|montant(p['devise']) }}</span>
+            <form method="post" action="{{ url_for('events.supprimer_proposition', event_id=evenement['id_evenement'], proposition_id=p['id_proposition']) }}" data-confirm="Supprimer ce budget ?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn-icone" type="submit" aria-label="Supprimer le budget {{ p['libelle'] }}" title="Supprimer">&times;</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="liste-vide">Aucun budget proposé pour l'instant.</p>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('events.ajouter_proposition', event_id=evenement['id_evenement']) }}" class="formulaire-ajout">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="type" value="BUDGET">
+      <label for="libelle-budget">Intitulé du budget</label>
+      <input id="libelle-budget" name="libelle" type="text" maxlength="160" placeholder="Ex. : Petit budget, Budget confort…" required>
+      <div class="champ-grille">
+        <div>
+          <label for="montant-budget">Montant</label>
+          <input id="montant-budget" name="montant" type="text" inputmode="decimal" placeholder="Ex. : 25 ou 19,50" required>
+        </div>
+        <div>
+          <label for="devise-budget">Devise</label>
+          <select id="devise-budget" name="devise" required>
+            {% for devise in devises %}
+              <option value="{{ devise }}" {% if devise == 'EUR' %}selected{% endif %}>{{ devise }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-secondaire btn-bloc" type="submit">Ajouter un budget</button>
+    </form>
+
+    {% if groupes['BUDGET'] %}
+      <p class="statut-ok">✓ Au moins un budget ajouté</p>
+    {% else %}
+      <p class="statut-manque">Il manque au moins un budget</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="barre-finalisation">
+  <div>
+    <h2>Prêt à inviter le groupe ?</h2>
+    <p>
+      En terminant la création, les propositions sont verrouillées et votre lien d'invitation devient actif.
+      Les participants pourront rejoindre l'événement et voter.
+    </p>
+  </div>
+  <form method="post" action="{{ url_for('events.terminer_creation', event_id=evenement['id_evenement']) }}" data-confirm="Terminer la création ? Les propositions seront verrouillées et le lien d'invitation deviendra actif.">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-primary btn-lg" type="submit">Terminer la création</button>
+  </form>
+</section>
+{% endblock %}

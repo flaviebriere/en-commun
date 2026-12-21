@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Connexion{% endblock %}
+{% block main_class %}page-auth{% endblock %}
+
+{% block content %}
+<section class="auth-carte">
+  <div class="auth-entete">
+    <span class="auth-icone" aria-hidden="true">👋</span>
+    <h1>Content de vous revoir</h1>
+    <p class="sous-titre">Connectez-vous pour retrouver vos événements et vos votes.</p>
+  </div>
+
+  <form method="post" action="{{ url_for('auth.login') }}" class="formulaire" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ suivant }}">
+
+    <div class="champ">
+      <label for="email">Adresse e-mail</label>
+      <input id="email" name="email" type="email" value="{{ email }}" autocomplete="email" placeholder="prenom@exemple.fr" required autofocus>
+    </div>
+
+    <div class="champ">
+      <label for="mot_de_passe">Mot de passe</label>
+      <input id="mot_de_passe" name="mot_de_passe" type="password" autocomplete="current-password" placeholder="Votre mot de passe" required>
+    </div>
+
+    <button class="btn btn-primary btn-lg btn-bloc" type="submit">Se connecter</button>
+  </form>
+
+  <p class="auth-pied">
+    Pas encore de compte ?
+    <a href="{{ url_for('auth.register', next=suivant) if suivant else url_for('auth.register') }}">Créer un compte</a>
+  </p>
+</section>
+{% endblock %}

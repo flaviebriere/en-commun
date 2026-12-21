@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+{% block title %}{{ evenement['nom'] }}{% endblock %}
+
+{% block content %}
+{% set nb_participants = participants|length %}
+{% set titres = {'ACTIVITE': 'Activités', 'DATE': 'Dates', 'BUDGET': 'Budgets'} %}
+
+<nav class="fil-ariane" aria-label="Fil d'Ariane">
+  <a href="{{ url_for('events.dashboard') }}">Mes événements</a>
+  <span aria-hidden="true">/</span>
+  <span>{{ evenement['nom'] }}</span>
+</nav>
+
+<header class="entete-evenement">
+  <div class="entete-evenement-texte">
+    <div class="badges">
+      {% if ouvert %}
+        <span class="badge badge-preparation">En préparation</span>
+      {% else %}
+        <span class="badge badge-confirme">Confirmé</span>
+      {% endif %}
+      <span class="badge badge-role">{{ libelle_role(participation['role']) }}</span>
+      {% if vote_global_complet %}
+        <span class="badge badge-confirme">Vote global complet</span>
+      {% endif %}
+    </div>
+    <h1>{{ evenement['nom'] }}</h1>
+    <p class="sous-titre">
+      {% if ouvert %}
+        Comparez les propositions, votez et suivez l'avancement du groupe en temps réel.
+      {% else %}
+        Événement confirmé : les votes sont verrouillés et les résultats ci-dessous sont définitifs.
+      {% endif %}
+    </p>
+  </div>
+
+  <div class="actions-entete">
+    {% if est_organisateur %}
+      {% if ouvert %}
+        <form method="post" action="{{ url_for('events.confirmer_evenement', event_id=evenement['id_evenement']) }}"
+              data-confirm="{% if not vote_global_complet %}Attention : {{ nb_participants - nb_votes_complets }} participation(s) n'ont pas de vote complet, elles ne seront pas prises en compte. {% endif %}Confirmer l'événement ? Les votes et les invitations seront verrouillés et les résultats deviendront définitifs.">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-primary" type="submit">Confirmer l'événement</button>
+        </form>
+      {% endif %}
+      <form method="post" action="{{ url_for('events.supprimer_evenement', event_id=evenement['id_evenement']) }}"
+            data-confirm="Supprimer définitivement l'événement « {{ evenement['nom'] }} » ainsi que toutes ses propositions, participations et votes ? Cette action est irréversible.">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-danger-ghost" type="submit">Supprimer</button>
+      </form>
+    {% elif ouvert %}
+      <form method="post" action="{{ url_for('events.quitter_evenement', event_id=evenement['id_evenement']) }}"
+            data-confirm="Quitter cet événement ? Votre participation et vos choix seront définitivement supprimés.">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-danger-ghost" type="submit">Quitter l'événement</button>
+      </form>
+    {% endif %}
+  </div>
+</header>
+
+{% if not ouvert %}
+  <div class="bandeau bandeau-confirme" role="status">
+    <span class="bandeau-icone" aria-hidden="true">🔒</span>
+    <div>
+      <strong>Événement confirmé.</strong>
+      Plus aucun participant ne peut rejoindre l'événement et les votes ne peuvent plus être modifiés.
+      {% if not vote_global_complet %}
+        Certaines participations n'avaient pas de vote complet : seuls les votes complets sont comptés dans les résultats.
+      {% endif %}
+      L'organisateur peut toujours supprimer l'événement.
+    </div>
+  </div>
+{% elif est_organisateur and not vote_global_complet %}
+  <div class="bandeau bandeau-info" role="note">
+    <span class="bandeau-icone" aria-hidden="true">ℹ️</span>
+    <div>
+      Il reste <strong>{{ nb_participants - nb_votes_complets }} vote(s) incomplet(s)</strong> sur {{ nb_participants }} participation(s).
+      Vous pouvez confirmer l'événement dès maintenant : seuls les votes complets seront pris en compte.
+    </div>
+  </div>
+{% endif %}
+
+<div class="detail-grille">
+  <div class="colonne-principale">
+
+    {# ================= MON VOTE ================= #}
+    <section class="carte" id="mon-vote">
+      <div class="carte-entete">
+        <h2>Mon vote</h2>
+        {% if etat_vote_participation == 'COMPLET' %}
+          <span class="badge badge-confirme">Vote validé</span>
+        {% else %}
+          <span class="badge badge-config">Vote en attente</span>
+        {% endif %}
+      </div>
+
+      {% if ouvert %}
+        <p class="aide">
+          Choisissez <strong>au moins une activité</strong>, <strong>au moins une date</strong> et
+          <strong>exactement un budget</strong>, puis validez. Vous pouvez modifier votre vote
+          autant de fois que vous le souhaitez tant que l'événement est en préparation.
+        </p>
+
+        <form method="post" action="{{ url_for('events.voter', event_id=evenement['id_evenement']) }}" class="formulaire-vote">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <fieldset class="groupe-vote">
+            <legend>Activités <span class="indice">plusieurs choix possibles</span></legend>
+            <div class="options">
+              {% for p in resultats['ACTIVITE'] %}
+                <label class="option">
+                  <input type="checkbox" name="activites" value="{{ p.id_proposition }}" {% if p.id_proposition in mes_choix %}checked{% endif %}>
+                  <span class="option-texte">{{ p.libelle }}</span>
+                  {% if p.en_tete and p.nombre_votes > 0 %}<span class="option-tendance">En tête</span>{% endif %}
+                </label>
+              {% endfor %}
+            </div>
+          </fieldset>
+
+          <fieldset class="groupe-vote">
+            <legend>Dates <span class="indice">plusieurs choix possibles</span></legend>
+            <div class="options">
+              {% for p in resultats['DATE'] %}
+                <label class="option">
+                  <input type="checkbox" name="dates" value="{{ p.id_proposition }}" {% if p.id_proposition in mes_choix %}checked{% endif %}>
+                  <span class="option-texte">{{ p.libelle }}</span>
+                  {% if p.en_tete and p.nombre_votes > 0 %}<span class="option-tendance">En tête</span>{% endif %}
+                </label>
+              {% endfor %}
+            </div>
+          </fieldset>
+
+          <fieldset class="groupe-vote">
+            <legend>Budget <span class="indice">un seul choix</span></legend>
+            <div class="options">
+              {% for p in resultats['BUDGET'] %}
+                <label class="option">
+                  <input type="radio" name="budget" value="{{ p.id_proposition }}" {% if p.id_proposition == mon_budget %}checked{% endif %} required>
+                  <span class="option-texte">{{ p.libelle }}</span>
+                  <span class="option-montant">{{ p.montant_centimes|montant(p.devise) }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          </fieldset>
+
+          <div class="vote-actions">
+            <button class="btn btn-primary btn-lg" type="submit">
+              {{ 'Mettre à jour mon vote' if etat_vote_participation == 'COMPLET' else 'Valider mon vote' }}
+            </button>
+            <span class="aide">Seuls les votes validés et complets entrent dans les résultats.</span>
+          </div>
+        </form>
+      {% else %}
+        <p class="texte-verrou">
+          Les votes sont verrouillés depuis la confirmation de l'événement : vous ne pouvez plus modifier le vôtre.
+        </p>
+        <p class="aide">
+          {% if etat_vote_participation == 'COMPLET' %}
+            ✅ Votre vote était complet et validé : il est bien pris en compte dans les résultats finaux.
+          {% else %}
+            ⚠️ Votre vote n'était pas complet au moment de la confirmation : il n'a pas été pris en compte.
+          {% endif %}
+        </p>
+      {% endif %}
+    </section>
+
+    {# ================= RÉSULTATS ================= #}
+    <section class="carte" id="resultats">
+      <div class="carte-entete">
+        <h2>{{ 'Résultats finaux' if not ouvert else 'Résultats en direct' }}</h2>
+        <span class="badge badge-neutre">{{ nb_votes_complets }} vote{{ 's' if nb_votes_complets != 1 else '' }} complet{{ 's' if nb_votes_complets != 1 else '' }} / {{ nb_participants }}</span>
+      </div>
+      <p class="aide">
+        Calculés uniquement à partir des votes complets et validés. La proposition qui obtient
+        le plus de sélections arrive en tête ; en cas d'égalité, plusieurs propositions sont retenues.
+      </p>
+
+      {% if nb_votes_complets == 0 %}
+        <div class="etat-vide etat-vide-petit">
+          <p>Aucun vote complet pour l'instant : les résultats apparaîtront dès qu'un participant aura validé son vote.</p>
+        </div>
+      {% endif %}
+
+      <div class="resultats-groupes">
+        {% for type in ['ACTIVITE', 'DATE', 'BUDGET'] %}
+          <div class="resultat-groupe">
+            <h3>{{ titres[type] }}</h3>
+            {% for p in resultats[type] %}
+              <div class="resultat-ligne {% if p.en_tete %}est-en-tete{% endif %}">
+                <div class="resultat-entete">
+                  <span class="resultat-libelle">
+                    {{ p.libelle }}
+                    {% if type == 'BUDGET' %}
+                      <span class="resultat-montant">{{ p.montant_centimes|montant(p.devise) }}</span>
+                    {% endif %}
+                  </span>
+                  <span class="resultat-score">
+                    {% if p.en_tete %}
+                      <span class="badge badge-gagnant">{{ 'Retenu' if not ouvert else 'En tête' }}</span>
+                    {% endif %}
+                    <strong>{{ p.nombre_votes }}</strong> voix
+                  </span>
+                </div>
+                <div class="barre-progression" aria-hidden="true">
+                  <span style="width: {{ p.largeur }}%"></span>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  {# ================= COLONNE LATÉRALE ================= #}
+  <aside class="colonne-laterale">
+    {% if ouvert %}
+      <section class="carte carte-invitation">
+        <h2>Inviter des participants</h2>
+        <p class="aide">
+          Toute personne disposant de ce lien peut rejoindre l'événement, après s'être connectée
+          ou avoir créé un compte. Le lien n'est plus actif une fois l'événement confirmé.
+        </p>
+        <div class="champ-copie">
+          <label class="sr-only" for="lien-invitation">Lien d'invitation</label>
+          <input id="lien-invitation" type="text" value="{{ lien_invitation }}" readonly>
+          <button type="button" class="btn btn-secondaire btn-sm" data-copier="#lien-invitation" data-copie-ok="Copié !">Copier</button>
+        </div>
+      </section>
+    {% endif %}
+
+    <section class="carte">
+      <div class="carte-entete">
+        <h2>Avancement des votes</h2>
+      </div>
+      <div class="progression-resume">
+        <div class="progression-chiffres">
+          <strong>{{ nb_votes_complets }}</strong>
+          <span>/ {{ nb_participants }} vote{{ 's' if nb_participants != 1 else '' }} complet{{ 's' if nb_participants != 1 else '' }}</span>
+        </div>
+        <div class="barre-progression" aria-hidden="true">
+          <span style="width: {{ (100 * nb_votes_complets / nb_participants)|round(0)|int if nb_participants else 0 }}%"></span>
+        </div>
+        {% if vote_global_complet %}
+          <span class="badge badge-confirme">Vote global complet</span>
+        {% else %}
+          <span class="badge badge-config">Vote global incomplet</span>
+        {% endif %}
+      </div>
+
+      <ul class="liste-participants">
+        {% for p in participants %}
+          <li>
+            <span class="avatar avatar-sm" aria-hidden="true">{{ p['prenom'][:1]|upper }}{{ p['nom'][:1]|upper }}</span>
+            <span class="participant-nom">
+              {{ p['prenom'] }} {{ p['nom'] }}
+              {% if p['id_participation'] == participation['id_participation'] %}<em>(vous)</em>{% endif %}
+              <small>{{ libelle_role(p['role']) }}</small>
+            </span>
+            <span class="badge badge-{{ 'confirme' if p['etat_vote'] == 'COMPLET' else 'neutre' }}">{{ libelle_etat_vote(p['etat_vote']) }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="carte carte-regles">
+      <h2>Rappel des règles</h2>
+      <ul class="liste-regles">
+        <li>Un vote est <strong>complet</strong> avec au moins une activité, au moins une date et exactement un budget.</li>
+        <li>Modifier ses choix remet le vote « en attente » jusqu'à sa nouvelle validation.</li>
+        <li>Seuls les votes complets sont comptés ; une égalité peut désigner plusieurs propositions.</li>
+        <li>Un événement confirmé ne peut plus recevoir de participants ni de nouveaux votes.</li>
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}

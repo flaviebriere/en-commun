@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Créer un compte{% endblock %}
+{% block main_class %}page-auth{% endblock %}
+
+{% block content %}
+<section class="auth-carte auth-carte-large">
+  <div class="auth-entete">
+    <span class="auth-icone" aria-hidden="true">✨</span>
+    <h1>Créer votre compte</h1>
+    <p class="sous-titre">Quelques informations suffisent pour organiser et rejoindre des sorties.</p>
+  </div>
+
+  <form method="post" action="{{ url_for('auth.register') }}" class="formulaire" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ suivant }}">
+
+    <div class="champ-grille">
+      <div class="champ">
+        <label for="prenom">Prénom</label>
+        <input id="prenom" name="prenom" type="text" value="{{ valeurs.prenom }}" maxlength="80" autocomplete="given-name" placeholder="Camille" required autofocus>
+      </div>
+      <div class="champ">
+        <label for="nom">Nom</label>
+        <input id="nom" name="nom" type="text" value="{{ valeurs.nom }}" maxlength="80" autocomplete="family-name" placeholder="Martin" required>
+      </div>
+    </div>
+
+    <div class="champ">
+      <label for="email">Adresse e-mail</label>
+      <input id="email" name="email" type="email" value="{{ valeurs.email }}" maxlength="190" autocomplete="email" placeholder="camille@exemple.fr" required>
+    </div>
+
+    <div class="champ-grille">
+      <div class="champ">
+        <label for="mot_de_passe">Mot de passe</label>
+        <input id="mot_de_passe" name="mot_de_passe" type="password" minlength="8" autocomplete="new-password" placeholder="8 caractères minimum" required aria-describedby="aide-mdp">
+      </div>
+      <div class="champ">
+        <label for="confirmation">Confirmer le mot de passe</label>
+        <input id="confirmation" name="confirmation" type="password" minlength="8" autocomplete="new-password" placeholder="Ressaisissez le mot de passe" required>
+      </div>
+    </div>
+    <p class="aide-champ" id="aide-mdp">Le mot de passe est stocké sous forme de condensat sécurisé, jamais en clair.</p>
+
+    <button class="btn btn-primary btn-lg btn-bloc" type="submit">Créer mon compte</button>
+  </form>
+
+  <p class="auth-pied">
+    Déjà inscrit ?
+    <a href="{{ url_for('auth.login', next=suivant) if suivant else url_for('auth.login') }}">Se connecter</a>
+  </p>
+</section>
+{% endblock %}

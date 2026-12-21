@@ -1,0 +1,16 @@
+# Environnements et secrets locaux
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+instance/
+*.sqlite3
+*.db
+.env
+
+# Outils / éditeurs
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

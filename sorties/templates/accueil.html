@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Organisez vos sorties de groupe{% endblock %}
+{% block body_class %}page-accueil{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-texte">
+    <p class="surtitre-pilule">Projet de développement logiciel · Version 1</p>
+    <h1>Toutes vos sorties de groupe, <span class="texte-accent">enfin simples à organiser.</span></h1>
+    <p class="hero-description">
+      Fini les dizaines de messages pour trouver une date, une activité et un budget.
+      Créez l'événement, partagez un lien, chacun vote, et l'application calcule les
+      propositions qui rassemblent le plus le groupe.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('auth.register') }}">Créer un compte gratuitement</a>
+      <a class="btn btn-secondaire btn-lg" href="{{ url_for('auth.login') }}">J'ai déjà un compte</a>
+    </div>
+    <ul class="hero-points" aria-label="Points forts">
+      <li>Un simple lien pour inviter</li>
+      <li>Vote sur les activités, dates et budgets</li>
+      <li>Résultats transparents</li>
+    </ul>
+  </div>
+
+  <div class="hero-visuel" aria-hidden="true">
+    <div class="apercu-carte">
+      <div class="apercu-entete">
+        <div>
+          <span class="badge badge-preparation">En préparation</span>
+          <h2 class="apercu-titre">Cinéma du samedi soir</h2>
+        </div>
+        <span class="apercu-avatar">A</span>
+      </div>
+
+      <div class="apercu-bloc">
+        <div class="apercu-ligne-titre"><span>Activité</span><small>2 votes complets</small></div>
+        <div class="apercu-option gagnante">
+          <span>Cinéma</span>
+          <div class="barre-progression"><span style="width: 100%"></span></div>
+          <strong>2</strong>
+        </div>
+        <div class="apercu-option">
+          <span>Bowling</span>
+          <div class="barre-progression"><span style="width: 50%"></span></div>
+          <strong>1</strong>
+        </div>
+      </div>
+
+      <div class="apercu-bloc">
+        <div class="apercu-ligne-titre"><span>Date</span><small>2 votes complets</small></div>
+        <div class="apercu-option gagnante">
+          <span>Samedi 12 décembre</span>
+          <div class="barre-progression"><span style="width: 100%"></span></div>
+          <strong>2</strong>
+        </div>
+      </div>
+
+      <div class="apercu-pied">
+        <span class="apercu-lien">sorties.app/invitation/…</span>
+        <span class="badge badge-confirme">Vote complet</span>
+      </div>
+    </div>
+    <div class="apercu-flottant apercu-flottant-haut">
+      <span class="point-vert"></span> 3 participants ont rejoint
+    </div>
+    <div class="apercu-flottant apercu-flottant-bas">
+      2 / 3 votes complets
+    </div>
+  </div>
+</section>
+
+<section class="section-comment">
+  <div class="section-entete">
+    <p class="surtitre">Comment ça marche</p>
+    <h2>De l'idée de sortie à la décision, en quatre étapes</h2>
+  </div>
+  <ol class="grille-etapes">
+    <li class="carte-etape">
+      <span class="etape-numero">1</span>
+      <h3>Créez l'événement</h3>
+      <p>Donnez un nom à votre sortie. Un lien d'invitation unique est généré automatiquement.</p>
+    </li>
+    <li class="carte-etape">
+      <span class="etape-numero">2</span>
+      <h3>Proposez les options</h3>
+      <p>Activités, dates et budgets : ajoutez autant de propositions que vous voulez, puis terminez la création.</p>
+    </li>
+    <li class="carte-etape">
+      <span class="etape-numero">3</span>
+      <h3>Partagez le lien</h3>
+      <p>Vos amis rejoignent l'événement après connexion ou création de compte, puis votent chacun de leur côté.</p>
+    </li>
+    <li class="carte-etape">
+      <span class="etape-numero">4</span>
+      <h3>Confirmez et consultez</h3>
+      <p>Les résultats ne comptent que les votes complets. Vous confirmez l'événement : les choix sont figés.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="section-atouts">
+  <div class="section-entete">
+    <p class="surtitre">Pourquoi Sorties ?</p>
+    <h2>Un outil pensé pour la décision collective</h2>
+  </div>
+  <div class="grille-atouts">
+    <article class="carte-atout">
+      <span class="atout-icone" aria-hidden="true">🔗</span>
+      <h3>Invitation par lien</h3>
+      <p>Un seul lien à partager. Aucune adresse e-mail à collecter, aucun groupe supplémentaire à créer.</p>
+    </article>
+    <article class="carte-atout">
+      <span class="atout-icone" aria-hidden="true">🗳️</span>
+      <h3>Votes clairs et équitables</h3>
+      <p>Plusieurs activités et plusieurs dates possibles, exactement un budget. Seuls les votes validés et complets sont comptabilisés.</p>
+    </article>
+    <article class="carte-atout">
+      <span class="atout-icone" aria-hidden="true">📊</span>
+      <h3>Résultats en direct</h3>
+      <p>Les propositions les plus choisies apparaissent en tête, avec les égalités signalées. Les résultats deviennent définitifs à la confirmation.</p>
+    </article>
+  </div>
+</section>
+
+<section class="bandeau-appel">
+  <div>
+    <h2>Prêt à organiser votre prochaine sortie ?</h2>
+    <p>Créez votre compte en quelques secondes et lancez votre premier événement.</p>
+  </div>
+  <a class="btn btn-inverse btn-lg" href="{{ url_for('auth.register') }}">Commencer</a>
+</section>
+{% endblock %}

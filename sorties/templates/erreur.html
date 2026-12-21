@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }}{% endblock %}
+
+{% block content %}
+<section class="page-erreur">
+  <div class="carte erreur-carte">
+    <p class="erreur-code">{{ code }}</p>
+    <h1>{{ titre }}</h1>
+    <p class="sous-titre">{{ message }}</p>
+    <div class="erreur-actions">
+      {% if g.user %}
+        <a class="btn btn-primary" href="{{ url_for('events.dashboard') }}">Retour à mes événements</a>
+      {% else %}
+        <a class="btn btn-primary" href="{{ url_for('events.accueil') }}">Retour à l'accueil</a>
+        <a class="btn btn-secondaire" href="{{ url_for('auth.login') }}">Se connecter</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
